@@ -27,10 +27,20 @@ Install from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/fhosts/)
 
 The extension requires a native proxy helper to perform the actual IP substitution.
 
-1. Download the latest release from [GitHub Releases](https://github.com/amalg/fhosts/releases)
-2. Extract the zip file
-3. Run `install.bat` (Windows)
+1. Download the archive for your system from [GitHub Releases](https://github.com/amalg/fhosts/releases):
+   Linux, macOS or Windows, each for `amd64` (x86-64) or `arm64`
+2. Extract it into a folder you intend to keep
+3. Run `./install.sh` (Linux, macOS) or `install.bat` (Windows)
 4. Restart Firefox
+
+Releases carry a `SHA256SUMS` file and signed build provenance:
+
+```bash
+gh attestation verify <archive> --repo amalg/fhosts
+```
+
+macOS binaries are ad-hoc code signed and not notarised; see the README inside the archive.
+Windows binaries have no Authenticode signature, so SmartScreen may warn about them.
 
 ## Usage
 
@@ -56,12 +66,17 @@ The extension files can be loaded directly in Firefox via `about:debugging` > "L
 
 ### Proxy Helper
 
-Requires Go 1.21+:
+Tool versions are pinned in `.tool-versions` (Go and [just](https://github.com/casey/just)):
 
 ```bash
-cd proxy
-go build -ldflags="-s -w" -o fhosts-proxy.exe main.go
+just build proxy all              # or one target, e.g. linux-arm64
+just test proxy
+just package proxy all
+just package checksums
 ```
+
+Binaries land in `dist/bin/`, archives in `dist/release/`. On macOS, `just sign proxy darwin-arm64`
+applies the code signature. Run `just` to list every command.
 
 ## How It Works
 
@@ -73,8 +88,8 @@ go build -ldflags="-s -w" -o fhosts-proxy.exe main.go
 ## Uninstallation
 
 1. Remove the extension from Firefox
-2. Run `uninstall.bat` in the proxy folder (removes registry entry)
-3. Delete the proxy folder
+2. Run `./uninstall.sh` (Linux, macOS) or `uninstall.bat` (Windows) in the helper folder
+3. Delete the folder
 
 ## License
 

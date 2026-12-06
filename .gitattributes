@@ -1,0 +1,4 @@
+# Scripts and sources must keep LF endings when checked out on Windows.
+*.go text eol=lf
+*.sh text eol=lf
+justfile text eol=lf
